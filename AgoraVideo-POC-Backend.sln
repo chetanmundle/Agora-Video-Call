@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36603.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgoraVideo-POC-Backend", "AgoraVideo-POC-Backend\AgoraVideo-POC-Backend.csproj", "{47C0C8DD-7D66-4EF0-BBA8-DE0087ACF969}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{47C0C8DD-7D66-4EF0-BBA8-DE0087ACF969}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47C0C8DD-7D66-4EF0-BBA8-DE0087ACF969}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47C0C8DD-7D66-4EF0-BBA8-DE0087ACF969}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47C0C8DD-7D66-4EF0-BBA8-DE0087ACF969}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A2EA5CC9-CFFE-45F6-B99E-4F6255B390DA}
+	EndGlobalSection
+EndGlobal
