@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { generateAgoraToken } from "../services/agoraService";
 import TeamsLikeUI from "./TeamsCallUI";
 import { useVideoRoom } from "../Hooks/useVideoRoom";
@@ -39,7 +39,13 @@ const AgoraVideo = () => {
     }
   };
 
-  const { remoteUsers, toggleMute, isLocalMuted } = useVideoRoom({
+  const {
+    remoteUsers,
+    toggleMute,
+    isLocalMuted,
+    toggleVideo,
+    isLocalVideoEnabled,
+  } = useVideoRoom({
     appId,
     channelName,
     token,
@@ -85,7 +91,13 @@ const AgoraVideo = () => {
           {error && <p style={{ color: "red" }}>{error}</p>}
         </>
       ) : (
-        <TeamsLikeUI users={remoteUsers} toggleMute={toggleMute} isLocalMuted={isLocalMuted} />
+        <TeamsLikeUI
+          users={remoteUsers}
+          toggleMute={toggleMute}
+          isLocalMuted={isLocalMuted}
+          toggleVideo={toggleVideo}
+          isLocalVideoEnabled={isLocalVideoEnabled}
+        />
       )}
     </div>
   );

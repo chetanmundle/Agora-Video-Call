@@ -5,6 +5,7 @@ import {
   Mic,
   MicOff,
   Video,
+  VideoOff,
   Share2,
   MessageSquare,
   PhoneOff,
@@ -17,9 +18,11 @@ interface TeamsLikeUIProps {
   users: VideoUser[];
   toggleMute: () => void;
   isLocalMuted: boolean;
+  toggleVideo: () => void;
+  isLocalVideoEnabled: boolean;
 }
 
-const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMuted }) => {
+const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMuted, toggleVideo, isLocalVideoEnabled }) => {
   const [page, setPage] = useState<number>(0);
   const [seconds, setSeconds] = useState<number>(0);
   const usersPerPage = 6;
@@ -133,8 +136,8 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
           <Button variant="secondary" onClick={toggleMute}>
             {isLocalMuted ? <MicOff /> : <Mic />}
           </Button>
-          <Button variant="secondary">
-            <Video />
+          <Button variant="secondary" onClick={toggleVideo}>
+            {isLocalVideoEnabled ? <Video /> : <VideoOff />}
           </Button>
           <Button variant="secondary">
             <Share2 />

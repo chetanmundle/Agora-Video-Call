@@ -29,6 +29,8 @@ export const useVideoRoom = ({
   const [localVideoTrack, setLocalVideoTrack] = useState<ILocalVideoTrack | null>(null);
   const [remoteUsers, setRemoteUsers] = useState<VideoUser[]>([]);
   const [isLocalMuted, setIsLocalMuted] = useState(false);
+  const [isLocalVideoEnabled, setIsLocalVideoEnabled] = useState(true);
+  console.log("remote : ", remoteUsers);
 
   useEffect(() => {
     // guard: don't init until we have required params
@@ -55,7 +57,7 @@ export const useVideoRoom = ({
     };
 
     const onUserPublished = async (user: any, mediaType: "audio" | "video") => {
-      console.log("[useVideoRoom] user-published", user.uid, mediaType);
+      console.log("[useVideoRoom] user-published",user, "-", user.uid, mediaType);
       try {
         await client.subscribe(user, mediaType);
         addOrEnsureUser(user.uid as string | number);
@@ -101,7 +103,7 @@ export const useVideoRoom = ({
     (async () => {
       try {
         console.log("[useVideoRoom] joining", { appId, channelName, userId });
-        await client.join(appId, channelName, token, String(userId));
+        await client.join(appId, channelName, token, String(userId),);
         const [micTrack, camTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
         if (!mounted) {
           try { micTrack.close(); camTrack.close(); } catch {}
@@ -165,10 +167,30 @@ export const useVideoRoom = ({
         prev.map((u) => (u.isLocal ? { ...u, isMuted: newState } : u))
       );
     } catch (err) {
-      // eslint-disable-next-line no-console
       console.error("Toggle mute error", err);
     }
   };
 
-  return { remoteUsers, toggleMute, isLocalMuted };
+  const toggleVideo = async () => {
+    if (!localVideoTrack) return;
+    try {
+      const newState = !isLocalVideoEnabled;
+      // setEnabled(true) => enable camera; false => disable camera
+      await localVideoTrack.setEnabled(newState);
+      setIsLocalVideoEnabled(newState);
+
+      // update local user's videoTrack presence so UI shows fallback when disabled
+      setRemoteUsers((prev) =>
+        prev.map((u) =>
+          u.isLocal
+            ? { ...u, videoTrack: newState ? localVideoTrack : undefined }
+            : u
+        )
+      );
+    } catch (err) {
+      console.error("Toggle video error", err);
+    }
+  };
+
+  return { remoteUsers, toggleMute, isLocalMuted, toggleVideo, isLocalVideoEnabled };
 };
