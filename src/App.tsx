@@ -7,8 +7,8 @@ function App() {
 
   return (
     <>
-      {/* <AgoraVideo /> */}
-      <TeamsCallUI />
+      <AgoraVideo />
+      {/* <TeamsCallUI /> */}
     </>
   )
 }

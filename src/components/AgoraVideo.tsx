@@ -1,18 +1,22 @@
 import { useState } from "react";
-import VideoRoom from "./VideoRoom";
 import { generateAgoraToken } from "../services/agoraService";
+import TeamsLikeUI from "./TeamsCallUI";
+import { useVideoRoom } from "../Hooks/useVideoRoom";
 
 const AgoraVideo = () => {
   const [channelName, setChannelName] = useState("");
+  const [userName, setUserName] = useState("");
   const [userId, setUserId] = useState<number>();
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const appId = import.meta.env.VITE_AGORA_APP_ID as string;
+
   const handleJoinRoom = async () => {
     setError("");
-    if (!channelName || !userId) {
-      setError("Please enter both Channel Name and User ID");
+    if (!channelName || !userId || !userName) {
+      setError("Please enter Channel Name, User Name, and User ID");
       return;
     }
 
@@ -35,25 +39,40 @@ const AgoraVideo = () => {
     }
   };
 
+  const { remoteUsers, toggleMute, isLocalMuted } = useVideoRoom({
+    appId,
+    channelName,
+    token,
+    userId: userId || 0,
+    userName,
+  });
+
   return (
     <div style={{ padding: "20px" }}>
       {!token ? (
         <>
           <div style={{ marginBottom: "10px" }}>
-            <label htmlFor="channel">Channel Name: </label>
+            <label>Channel Name: </label>
             <input
               type="text"
-              name="channel"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
           </div>
 
           <div style={{ marginBottom: "10px" }}>
-            <label htmlFor="userID">User ID: </label>
+            <label>User Name: </label>
+            <input
+              type="text"
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+            />
+          </div>
+
+          <div style={{ marginBottom: "10px" }}>
+            <label>User ID: </label>
             <input
               type="number"
-              name="userID"
               value={userId}
               onChange={(e) => setUserId(e.target.value ? Number(e.target.value) : undefined)}
             />
@@ -66,7 +85,7 @@ const AgoraVideo = () => {
           {error && <p style={{ color: "red" }}>{error}</p>}
         </>
       ) : (
-        userId && token && <VideoRoom token={token} userID={userId} channelName={channelName} />
+        <TeamsLikeUI users={remoteUsers} toggleMute={toggleMute} isLocalMuted={isLocalMuted} />
       )}
     </div>
   );
