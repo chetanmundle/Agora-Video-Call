@@ -178,7 +178,7 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
 
                 <div className="position-absolute bottom-0 start-0 m-2 d-flex align-items-center gap-2">
                   <span>{user.name || `UID: ${user.uid}`}</span>
-                  {user.isMuted ? <MicOff size={16} /> : <Mic size={16} />}
+                  {user.isMuted || !user.audioTrack ? <MicOff size={16} /> : <Mic size={16} />}
                 </div>
               </div>
             </div>
