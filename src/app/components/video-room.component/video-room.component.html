@@ -1,0 +1,6 @@
+<div *ngIf="loading">Loading...</div>
+<app-teams-like-ui
+  [users]="(remoteUsers$ | async)!"
+  (toggleMute)="toggleMute()"
+  (toggleVideo)="toggleVideo()"
+></app-teams-like-ui>

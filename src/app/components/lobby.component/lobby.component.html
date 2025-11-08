@@ -1,0 +1,20 @@
+<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+  <div class="card p-4 shadow" style="width:400px">
+    <h3 class="text-center text-primary mb-3">🎥 Join a Video Room</h3>
+    <form (ngSubmit)="join()">
+      <div class="mb-3">
+        <label>Channel Name</label>
+        <input required class="form-control" [(ngModel)]="channelName" name="channelName" />
+      </div>
+      <div class="mb-3">
+        <label>User ID</label>
+        <input required type="number" class="form-control" [(ngModel)]="userId" name="userId" />
+      </div>
+      <div class="mb-3">
+        <label>Display Name</label>
+        <input required class="form-control" [(ngModel)]="name" name="name" />
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Join Room</button>
+    </form>
+  </div>
+</div>
