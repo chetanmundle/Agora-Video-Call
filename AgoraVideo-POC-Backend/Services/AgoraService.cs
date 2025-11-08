@@ -18,7 +18,6 @@ namespace AgoraVideo_POC_Backend.Services
 
         public AppResponse<string> GenerateTokenAsync(string channelName, string uid)
         {
-            //var jsonModel = new();
             try
             {
                 if (string.IsNullOrEmpty(channelName) || string.IsNullOrEmpty(uid))
@@ -45,10 +44,7 @@ namespace AgoraVideo_POC_Backend.Services
             catch (Exception ex)
             {
                 throw;
-                //jsonModel.Message = ex.Message;
-                //jsonModel.Status = StatusCodes.Status400BadRequest;
             }
-            //return jsonModel;
         }
     }
 }
