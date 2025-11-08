@@ -54,7 +54,7 @@ const AgoraVideo = () => {
   });
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       {!token ? (
         <>
           <div style={{ marginBottom: "10px" }}>
