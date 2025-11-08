@@ -66,7 +66,7 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
             console.log("[TeamsLikeUI] stop previous video for", key);
             // stop playback, but do not close remote track object (owner should manage close)
             playedTrackRefs.current[key]?.stop?.();
-          } catch {}
+          } catch { }
           delete playedTrackRefs.current[key];
         }
         container.innerHTML = `<div class="fs-1 fw-bold">${(user.name?.charAt(0) || "?").toUpperCase()}</div>`;
@@ -89,7 +89,7 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
         try {
           console.log("[TeamsLikeUI] cleaning up playedTrackRefs for left user", k);
           playedTrackRefs.current[k]?.stop?.();
-        } catch {}
+        } catch { }
         delete playedTrackRefs.current[k];
         const c = containerRefs.current[k];
         if (c) c.innerHTML = "";
@@ -181,7 +181,7 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
 
                 <div className="position-absolute bottom-0 start-0 m-2 d-flex align-items-center gap-2">
                   <span>{user.name || `UID: ${user.uid}`}</span>
-                  {user.isMuted || !user.audioTrack ? <MicOff size={16} /> : <Mic size={16} />}
+                  {(user.isLocal ? user.isMuted : !user.audioTrack) ? <MicOff size={16} /> : <Mic size={16} />}
                 </div>
               </div>
             </div>
