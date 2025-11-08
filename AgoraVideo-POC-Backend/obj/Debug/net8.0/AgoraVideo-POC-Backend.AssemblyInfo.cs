@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AgoraVideo-POC-Backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6e690159162c6c8419f92d25759ff0cbd5c90e0e")]
 [assembly: System.Reflection.AssemblyProductAttribute("AgoraVideo-POC-Backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AgoraVideo-POC-Backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

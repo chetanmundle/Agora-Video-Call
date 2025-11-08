@@ -35,3 +35,4 @@ D:\Visual Studio\Asp.NetCore2\AgoaraVideo-POC\AgoraVideo-POC-Backend\AgoraVideo-
 D:\Visual Studio\Asp.NetCore2\AgoaraVideo-POC\AgoraVideo-POC-Backend\AgoraVideo-POC-Backend\obj\Debug\net8.0\AgoraVideo-POC-Backend.pdb
 D:\Visual Studio\Asp.NetCore2\AgoaraVideo-POC\AgoraVideo-POC-Backend\AgoraVideo-POC-Backend\obj\Debug\net8.0\AgoraVideo-POC-Backend.genruntimeconfig.cache
 D:\Visual Studio\Asp.NetCore2\AgoaraVideo-POC\AgoraVideo-POC-Backend\AgoraVideo-POC-Backend\obj\Debug\net8.0\ref\AgoraVideo-POC-Backend.dll
+D:\Visual Studio\Asp.NetCore2\AgoaraVideo-POC\AgoraVideo-POC-Backend\AgoraVideo-POC-Backend\obj\Debug\net8.0\AgoraVideo-POC-Backend.sourcelink.json
