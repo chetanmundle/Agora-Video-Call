@@ -1,380 +1,185 @@
-\# 🎥 Agora Video Call - Proof of Concept (POC)
+# 🎥 Agora Video Call - Proof of Concept (POC)
 
+## 🧩 Overview
+This project is a **Proof of Concept (POC)** demonstrating the implementation of **real-time video calling** using the **Agora RTC SDK** across multiple frontend frameworks — **Angular 20** and **React 19** — with a **.NET 8 Web API** backend.
 
-
-\## 🧩 Overview
-
-This project is a \*\*Proof of Concept (POC)\*\* demonstrating the implementation of \*\*real-time video calling\*\* using the \*\*Agora RTC SDK\*\* across multiple frontend frameworks — \*\*Angular 20\*\* and \*\*React 19\*\* — with a \*\*.NET 8 Web API\*\* backend.
-
-
-
-The objective of this POC is to validate seamless integration of \*\*Agora’s Real-Time Communication (RTC)\*\* capabilities, including token generation, secure channel joining, local/remote media handling, and user control over microphone and camera states.
-
-
+The objective of this POC is to validate seamless integration of **Agora’s Real-Time Communication (RTC)** capabilities, including token generation, secure channel joining, local/remote media handling, and user control over microphone and camera states.
 
 ---
 
-
-
-\## 🎯 Key Objectives
-
-\- Implement Agora’s \*\*video calling features\*\* using token-based authentication.  
-
-\- Integrate \*\*Angular 20\*\* and \*\*React 19\*\* clients with a common \*\*ASP.NET Core 8\*\* backend.  
-
-\- Explore cross-framework integration patterns with \*\*Agora SDK\*\*.  
-
-\- Test essential functionalities like:
-
-&nbsp; - Joining/leaving channels  
-
-&nbsp; - Mute/unmute  
-
-&nbsp; - Camera on/off  
-
-&nbsp; - Handling multiple participants  
-
-
+## 🎯 Key Objectives
+- Implement Agora’s **video calling features** using token-based authentication.  
+- Integrate **Angular 20** and **React 19** clients with a common **ASP.NET Core 8** backend.  
+- Explore cross-framework integration patterns with **Agora SDK**.  
+- Test essential functionalities like:
+  - Joining/leaving channels  
+  - Mute/unmute  
+  - Camera on/off  
+  - Handling multiple participants  
 
 ---
 
-
-
-\## ⚙️ Tech Stack
-
-
+## ⚙️ Tech Stack
 
 | Layer | Technology |
-
 |-------|-------------|
-
-| \*\*Frontend 1\*\* | Angular 20 (Standalone Components, RxJS, TypeScript) |
-
-| \*\*Frontend 2\*\* | React 19 (Vite, Hooks, Functional Components) |
-
-| \*\*Backend\*\* | ASP.NET Core 8 (Web API) |
-
-| \*\*Video SDK\*\* | Agora RTC SDK |
-
-| \*\*Package Manager\*\* | npm |
-
-| \*\*Language\*\* | TypeScript / C# |
-
-
+| **Frontend 1** | Angular 20 (Standalone Components, RxJS, TypeScript) |
+| **Frontend 2** | React 19 (Vite, Hooks, Functional Components) |
+| **Backend** | ASP.NET Core 8 (Web API) |
+| **Video SDK** | Agora RTC SDK |
+| **Package Manager** | npm |
+| **Language** | TypeScript / C# |
 
 ---
 
-
-
-\## 🏗️ Project Structure
-
+## 🏗️ Project Structure
+```
 /AgoraVideoPOC
-
 │
-
 ├── /backend/AgoraVideoApi → ASP.NET Core 8 Web API for token generation
-
-│ └── appsettings.json → Contains Agora App ID and App Certificate
-
+│   └── appsettings.json → Contains Agora App ID and App Certificate
 │
-
 ├── /frontend-angular → Angular 20 client
-
-│ └── src/environments/environment.ts → Contains Agora App ID
-
+│   └── src/environments/environment.ts → Contains Agora App ID
 │
-
 ├── /frontend-react → React 19 client
-
-│ └── .env → Contains Agora App ID
-
+│   └── .env → Contains Agora App ID
 │
-
 └── README.md → Project Documentation
-
-
-
-yaml
-
-Copy code
-
-
+```
 
 ---
 
+## 🔐 Configuration
 
-
-\## 🔐 Configuration
-
-
-
-\### 🖥️ Backend (`appsettings.json`)
-
-Update your \*\*Agora credentials\*\* in the backend configuration file:
-
+### 🖥️ Backend (`appsettings.json`)
 ```json
-
 {
-
-&nbsp; "AgoraSettings": {
-
-&nbsp;   "AppId": "YOUR\_AGORA\_APP\_ID",
-
-&nbsp;   "AppCertificate": "YOUR\_AGORA\_APP\_CERTIFICATE"
-
-&nbsp; }
+     "Agora": {
+        "appId": "YOUR_AGORA_APP_ID",
+        "appCertificate" : "YOUR_AGORA_APP_CERTIFICATE"
+    }
 
 }
+```
 
-💻 Angular (src/environments/environment.ts)
-
-typescript
-
-Copy code
-
+### 💻 Angular (`src/environments/environment.ts`)
+```typescript
 export const environment = {
-
-&nbsp; production: false,
-
-&nbsp; agoraAppId: 'YOUR\_AGORA\_APP\_ID'
-
+    production: false,
+    apiUrl: 'YOUR_BACKEMD_DOMAIn,
+    agoraAppId: 'YOUR_AGORA_APP_ID'
 };
+```
 
-⚛️ React (.env)
+### ⚛️ React (`.env`)
+```ini
+VITE_AGORA_APP_ID=YOUR_AGORA_APP_ID
+```
 
-ini
+---
 
-Copy code
+## 🚀 How It Works
+1. The user joins a meeting room via the Angular or React frontend.  
+2. The frontend requests a token from the ASP.NET Core 8 backend.  
+3. The backend uses Agora’s RESTful API to generate a secure token based on:
+   - AppId  
+   - AppCertificate  
+   - channelName  
+   - userId  
+4. The token is returned to the frontend.  
+5. The frontend initializes the Agora SDK, joins the channel using the token, and starts the local/remote video streams.  
+6. Users can toggle mute, camera, and leave the session dynamically.  
 
-VITE\_AGORA\_APP\_ID=YOUR\_AGORA\_APP\_ID
+---
 
-🚀 How It Works
+## 🧠 Features Implemented
+- 🔹 Secure token-based authentication for joining rooms.  
+- 🔹 Real-time video and audio streaming.  
+- 🔹 Dynamic participant management (join/leave detection).  
+- 🔹 User controls for mic and camera.  
+- 🔹 Angular version uses RxJS Observables for live updates.  
+- 🔹 Clean subscription management to prevent memory leaks.  
+- 🔹 Cross-framework integration with consistent backend logic.  
 
-The user joins a meeting room via the Angular or React frontend.
+---
 
+## 🧰 Setup Instructions
 
-
-The frontend requests a token from the ASP.NET Core 8 backend.
-
-
-
-The backend uses Agora’s RESTful API to generate a secure token based on:
-
-
-
-AppId
-
-
-
-AppCertificate
-
-
-
-channelName
-
-
-
-userId
-
-
-
-The token is returned to the frontend.
-
-
-
-The frontend initializes the Agora SDK, joins the channel using the token, and starts the local/remote video streams.
-
-
-
-Users can toggle mute, camera, and leave the session dynamically.
-
-
-
-🧠 Features Implemented
-
-🔹 Secure token-based authentication for joining rooms.
-
-
-
-🔹 Real-time video and audio streaming.
-
-
-
-🔹 Dynamic participant management (join/leave detection).
-
-
-
-🔹 User controls for mic and camera.
-
-
-
-🔹 Angular version uses RxJS Observables for live updates.
-
-
-
-🔹 Clean subscription management to prevent memory leaks.
-
-
-
-🔹 Cross-framework integration with consistent backend logic.
-
-
-
-🧰 Setup Instructions
-
-1️⃣ Backend Setup
-
-bash
-
-Copy code
-
+### 1️⃣ Backend Setup
+```bash
 cd backend/AgoraVideoApi
-
 dotnet restore
-
 dotnet build
-
 dotnet run
+```
 
-2️⃣ Angular Frontend
-
-bash
-
-Copy code
-
+### 2️⃣ Angular Frontend
+```bash
 cd frontend-angular
-
 npm install
-
 ng serve
+```
 
-3️⃣ React Frontend
-
-bash
-
-Copy code
-
+### 3️⃣ React Frontend
+```bash
 cd frontend-react
-
 npm install
-
 npm run dev
+```
 
-🧾 API Endpoint Example
+---
 
-Method	Endpoint	Description
+## 🧾 API Endpoint Example
 
-POST	/api/agora/generateToken	Generates Agora token for a given channelName and userId.
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| **POST** | `/api/Agora/generate-token` | Generates Agora token for a given channelName and userId. |
 
-
-
-Request Body Example:
-
-
-
-json
-
-Copy code
-
+### Request Body Example:
+```json
 {
-
-&nbsp; "roomName": "test-room",
-
-&nbsp; "uniqueId": "1234"
-
+  "roomName": "string",
+  "uniqueId": "string"
 }
+```
 
-Response Example:
-
-
-
-json
-
-Copy code
-
+### Response Example:
+```json
 {
-
-&nbsp; "isSuccess": true,
-
-&nbsp; "data": "AGORA\_GENERATED\_TOKEN"
-
+  "isSuccess": true,
+  "message": "",
+  "statusCode": 200,
+  "data": "AGORA_GENERATED_TOKEN"
 }
+```
 
-🧩 Future Enhancements
+---
 
-Screen sharing support.
+## 🧩 Future Enhancements
+- Screen sharing support.  
+- Chat messaging during calls.  
+- Call recording integration.  
+- UI enhancements with user avatars and layout optimization.  
+- Authentication-based meeting join (JWT or OAuth).  
 
+---
 
-
-Chat messaging during calls.
-
-
-
-Call recording integration.
-
-
-
-UI enhancements with user avatars and layout optimization.
-
-
-
-Authentication-based meeting join (JWT or OAuth).
-
-
-
-📄 License
-
-This project is created as a Proof of Concept (POC) for educational and demonstration purposes.
-
+## 📄 License
+This project is created as a Proof of Concept (POC) for educational and demonstration purposes.  
 Feel free to extend or adapt it for production-grade applications.
 
-
-
-Developed by: Chetan Natthu Mundle
-
-Backend: ASP.NET Core 8
-
-Frontend: Angular 20 \& React 19
-
-Video SDK: Agora RTC
-
-
-
-yaml
-
-Copy code
-
+**Developed by:** Chetan Natthu Mundle  
+**Backend:** ASP.NET Core 8  
+**Frontend:** Angular 20 & React 19  
+**Video SDK:** Agora RTC
 
 
 ---
 
+## 📚 References
+For more details and in-depth documentation about Agora SDKs and APIs, check out the following resources:
 
-
-✅ Just paste that into your `README.md` — it’s already styled for GitHub Markdown (tables, code blocks, icons, etc.).  
-
-Would you like me to add a \*\*badge section\*\* (e.g., Angular, React, .NET, Agora, License badges) at the top for a more polished GitHub look?
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-ChatGPT ca
-
+- [Agora RTC Client Interface (Web SDK v4.x)](https://api-ref.agora.io/en/video-sdk/web/4.x/interfaces/iagorartcclient.html)  
+- [Agora Web Video SDK API Reference (v4.x)](https://api-ref.agora.io/en/video-sdk/web/4.x/index.html?utm_source=chatgpt.com)  
+- [Official Agora Website](https://www.agora.io/en/)
