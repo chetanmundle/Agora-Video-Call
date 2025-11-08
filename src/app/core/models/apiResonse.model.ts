@@ -18,3 +18,8 @@ export interface AgoraTokenRequestDto {
   roomName: string;
   uniqueId: string;
 }
+
+export interface localUserState{
+  isCameraOn : boolean,
+  isMuted : boolean
+}

@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
 import { AgoraTokenService } from '../../core/services/AgoraTokenService/agora-token.service';
 import { AgoraRtcService } from '../../core/services/AgoraRtcService/agora-rtc.service';
 import { TeamsLikeUiComponent } from '../teams-like-ui.component/teams-like-ui.component';
-import { VideoUser } from '../../core/models/apiResonse.model';
+import { localUserState, VideoUser } from '../../core/models/apiResonse.model';
 
 interface VideoRoomState {
   userId: number;
@@ -22,20 +22,21 @@ interface VideoRoomState {
   styleUrls: ['./video-room.component.css'],
 })
 export class VideoRoomComponent implements OnInit, OnDestroy {
-
   channelName!: string;
   state!: VideoRoomState;
   loading = false;
   remoteUsers$!: Observable<VideoUser[]>; // assigned in constructor (from AgoraRtcService)
+  localUserState!:localUserState;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private tokenSvc: AgoraTokenService,
-    private agora: AgoraRtcService
+    private agoraSvc: AgoraRtcService
   ) {
     // assign after dependency injection to avoid using 'this.agora' before initialization
-    this.remoteUsers$ = this.agora.remoteUsers$;
+    this.remoteUsers$ = this.agoraSvc.remoteUsers$;
+    
   }
 
   async ngOnInit() {
@@ -60,7 +61,7 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
 
       if (resp?.isSuccess) {
         const token = resp.data;
-        await this.agora.join(
+        await this.agoraSvc.join(
           environment.agoraAppId,
           this.channelName,
           token,
@@ -72,6 +73,12 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
         // fallback: AppID-only join (optional)
         // await this.agora.join(environment.agoraAppId, this.channelName, null, this.state.userId, this.state.name);
       }
+
+      // subscription for mute unmute / localUSerState
+      this.agoraSvc.localUserState$.subscribe((res)=>{
+        this.localUserState = res;
+      })
+
     } catch (err) {
       console.error('Error generating token', err);
     } finally {
@@ -80,14 +87,14 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.agora.leave();
+    this.agoraSvc.leave();
   }
 
   toggleMute() {
-    this.agora.toggleMute();
+    this.agoraSvc.toggleMute();
   }
 
   toggleVideo() {
-    this.agora.toggleVideo();
+    this.agoraSvc.toggleVideo();
   }
 }

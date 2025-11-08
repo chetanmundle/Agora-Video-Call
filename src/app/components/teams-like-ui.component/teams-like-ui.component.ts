@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, AfterViewInit, OnChanges, QueryList, ViewChildren, ElementRef, SimpleChanges } from '@angular/core';
-import { VideoUser } from '../../core/models/apiResonse.model';
+import { localUserState, VideoUser } from '../../core/models/apiResonse.model';
 import { CommonModule } from '@angular/common';
 // import { VideoUser } from '../../models/video.model';
 
@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./teams-like-ui.component.css'],
 })
 export class TeamsLikeUiComponent implements AfterViewInit, OnChanges {
+  @Input() localUserState? : localUserState;
   @Input() users: VideoUser[] = [];
   @Output() toggleMute = new EventEmitter<void>();
   @Output() toggleVideo = new EventEmitter<void>();

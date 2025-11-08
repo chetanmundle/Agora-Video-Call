@@ -1,10 +1,24 @@
 <div class="bg-dark text-white vh-100 d-flex flex-column p-2">
   <div class="d-flex justify-content-end gap-2 mb-2">
-    <button class="btn btn-primary" (click)="toggleMute.emit()">
+    <button class="btn btn-secondary" (click)="toggleMute.emit()">
+      @if (localUserState?.isMuted) {
+      <i class="bi bi-mic-mute-fill"></i>
+      }@else {
       <i class="bi bi-mic-fill"></i>
+      }
     </button>
     <button class="btn btn-secondary" (click)="toggleVideo.emit()">
-      <i class="bi bi-camera-video-fill"></i>
+      @if (localUserState?.isCameraOn) {
+      <i class="bi bi-camera-video-fill"></i> 
+      }@else {
+        <i class="bi bi-camera-video-off-fill"></i>
+      }
+    </button>
+    <button class="btn btn-secondary">
+       <i class="bi bi-display"></i> 
+    </button>
+    <button class="btn btn-danger">
+      <i class="bi bi-telephone-fill text-white"></i>
     </button>
   </div>
 
@@ -15,11 +29,11 @@
           style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"></div>
         <div class="position-absolute bottom-0 start-0 m-2">
           {{ user.name || ('UID: ' + user.uid) }}
-          <span >
+          <span>
             @if (user.isLocal) {
-              <i class="bi" [ngClass]="user.isMuted ? 'bi-mic-mute' : 'bi-mic'"></i>
+            <i class="bi" [ngClass]="user.isMuted ? 'bi-mic-mute' : 'bi-mic'"></i>
             }@else {
-               <i class="bi" [ngClass]="!user.audioTrack ? 'bi-mic-mute' : 'bi-mic'"></i>
+            <i class="bi" [ngClass]="!user.audioTrack ? 'bi-mic-mute' : 'bi-mic'"></i>
             }
           </span>
 

@@ -7,8 +7,8 @@ import AgoraRTC, {
   IRemoteVideoTrack,
   IAgoraRTCRemoteUser
 } from 'agora-rtc-sdk-ng';
-import { BehaviorSubject } from 'rxjs';
-import { VideoUser } from '../../models/apiResonse.model';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { localUserState, VideoUser } from '../../models/apiResonse.model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,11 +20,12 @@ export class AgoraRtcService implements OnDestroy {
   private isLocalMuted = false;
   private isLocalVideoEnabled = true;
 
-  private isLocalMutedSubject :BehaviorSubject<boolean> = new BehaviorSubject<boolean>(this.isLocalMuted);
-  private isLocalCameraOnSubject :BehaviorSubject<boolean> = new BehaviorSubject<boolean>(this.isLocalVideoEnabled);
+  private _localUserState : BehaviorSubject<localUserState> = new BehaviorSubject<localUserState>({
+    isCameraOn : this.isLocalVideoEnabled,
+    isMuted : this.isLocalMuted
+  })
 
-  public isLocalMutedSubject$ = this.isLocalMutedSubject.asObservable();
-  public isLocalCameraOnSubject$ = this.isLocalCameraOnSubject.asObservable();
+  public localUserState$ : Observable<localUserState> = this._localUserState.asObservable();
 
   readonly remoteUsers$ = new BehaviorSubject<VideoUser[]>([]);
 
@@ -87,7 +88,7 @@ export class AgoraRtcService implements OnDestroy {
   async toggleMute() {
     if (!this.localAudioTrack) return;
     this.isLocalMuted = !this.isLocalMuted;
-    this.isLocalMutedSubject.next(this.isLocalMuted);
+    this.updateLocalState()
     await this.localAudioTrack.setEnabled(!this.isLocalMuted);
     this.remoteUsers$.next(this.remoteUsers$.value.map(u => u.isLocal ? { ...u, isMuted: this.isLocalMuted } : u));
   }
@@ -95,9 +96,17 @@ export class AgoraRtcService implements OnDestroy {
   async toggleVideo() {
     if (!this.localVideoTrack) return;
     this.isLocalVideoEnabled = !this.isLocalVideoEnabled;
-     this.isLocalCameraOnSubject.next(this.isLocalVideoEnabled);
+    this.updateLocalState()
     await this.localVideoTrack.setEnabled(this.isLocalVideoEnabled);
     this.remoteUsers$.next(this.remoteUsers$.value.map(u => u.isLocal ? { ...u, videoTrack: this.isLocalVideoEnabled ? (this.localVideoTrack ?? undefined) : undefined } : u));
+  }
+
+  updateLocalState(){
+    const state : localUserState= {
+      isCameraOn: this.isLocalVideoEnabled,
+      isMuted: this.isLocalMuted
+    }
+    this._localUserState.next(state);
   }
 
   async leave() {
