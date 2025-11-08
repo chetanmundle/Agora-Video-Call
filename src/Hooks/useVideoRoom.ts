@@ -6,6 +6,7 @@ import type {
   ILocalVideoTrack,
   IRemoteAudioTrack,
   IRemoteVideoTrack,
+  IAgoraRTCRemoteUser, // added explicit remote user type
 } from "agora-rtc-sdk-ng";
 import type { VideoUser } from "../models/Video";
 
@@ -56,11 +57,19 @@ export const useVideoRoom = ({
       setRemoteUsers((prev) => prev.filter((u) => String(u.uid) !== String(uid)));
     };
 
-    const onUserPublished = async (user: any, mediaType: "audio" | "video") => {
-      console.log("[useVideoRoom] user-published",user, "-", user.uid, mediaType);
+    const onUserPublished = async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
+      console.log("[useVideoRoom] user-published", user, "-", user.uid, mediaType);
       try {
         await client.subscribe(user, mediaType);
         addOrEnsureUser(user.uid as string | number);
+
+        // DON'T play local user's audio back to themselves (prevents echo)
+        if (String(user.uid) === String(userId) && mediaType === "audio") {
+          // still record the presence of the track but do NOT call play()
+          updateUserTracks(user.uid, { audioTrack: user.audioTrack as IRemoteAudioTrack });
+          return;
+        }
+
         if (mediaType === "video") {
           const remoteVideo = user.videoTrack as IRemoteVideoTrack;
           console.log("[useVideoRoom] subscribed videoTrack for", user.uid, remoteVideo);
@@ -81,7 +90,7 @@ export const useVideoRoom = ({
       }
     };
 
-    const onUserUnpublished = (user: any, mediaType: "audio" | "video") => {
+    const onUserUnpublished = (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
       console.log("[useVideoRoom] user-unpublished", user.uid, mediaType);
       if (mediaType === "video") {
         updateUserTracks(user.uid, { videoTrack: undefined });
@@ -91,7 +100,7 @@ export const useVideoRoom = ({
       }
     };
 
-    const onUserLeft = (user: any) => {
+    const onUserLeft = (user: IAgoraRTCRemoteUser) => {
       console.log("[useVideoRoom] user-left", user.uid);
       removeUser(user.uid);
     };
@@ -123,7 +132,9 @@ export const useVideoRoom = ({
             name: userName,
             isLocal: true,
             videoTrack: camTrack,
-            audioTrack: micTrack,
+            // Do NOT attach local microphone track for playback in the UI.
+            // This prevents playing the local mic back to the user (echo).
+            audioTrack: undefined,
           };
           return [localEntry, ...others];
         });
