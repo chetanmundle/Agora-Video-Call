@@ -29,6 +29,7 @@ export class TeamsLikeUiComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  // Video Play
   private attachTracks() {
     this.containers.forEach((elRef) => {
       const uid = elRef.nativeElement.dataset['uid'];
@@ -40,7 +41,7 @@ export class TeamsLikeUiComponent implements AfterViewInit, OnChanges {
           (user.videoTrack as any).play(container);
         } catch (err) { console.error('play video err', err); }
       } else {
-        container.innerHTML = `<div class="fs-1 fw-bold">${(user?.name?.charAt(0) || '?').toUpperCase()}</div>`;
+        container.innerHTML = `<div class="fs-1 fw-bold"> User ${(user?.uid || '?')}</div>`;
       }
 
       // audioTrack play attempt - browsers may block autoplay
