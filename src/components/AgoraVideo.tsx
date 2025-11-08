@@ -1,22 +1,30 @@
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { generateAgoraToken } from "../services/agoraService";
 import TeamsLikeUI from "./TeamsCallUI";
 import { useVideoRoom } from "../Hooks/useVideoRoom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import type { AgoraVideoState } from "../models/Video";
 
-const AgoraVideo = () => {
-  const [channelName, setChannelName] = useState("1");
-  const [userName, setUserName] = useState("");
-  const [userId, setUserId] = useState<number>();
+const AgoraVideo : React.FC = () => {
+   const { channelName } = useParams<{ channelName: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const state : AgoraVideoState = location.state as AgoraVideoState;
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const appId = import.meta.env.VITE_AGORA_APP_ID as string;
 
+  useEffect(()=>{
+    if(!channelName || !state) navigate("/lobby");
+
+    handleJoinRoom();
+
+  },[state, channelName]);
+
   const handleJoinRoom = async () => {
-    setError("");
-    if (!channelName || !userId || !userName) {
-      setError("Please enter Channel Name, User Name, and User ID");
+    if (!channelName || !state.userId || !state.name) {
+      navigate("/lobby");
       return;
     }
 
@@ -24,16 +32,16 @@ const AgoraVideo = () => {
       setLoading(true);
       const response = await generateAgoraToken({
         roomName: channelName,
-        uniqueId: userId.toString(),
+        uniqueId: state.userId.toString(),
       });
 
       if (response.isSuccess) {
         setToken(response.data);
       } else {
-        setError(response.message || "Failed to generate token");
+        // setError(response.message || "Failed to generate token");
       }
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      // setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -47,50 +55,15 @@ const AgoraVideo = () => {
     isLocalVideoEnabled,
   } = useVideoRoom({
     appId,
-    channelName,
+    channelName: channelName || '',
     token,
-    userId: userId || 0,
-    userName,
+    userId: state.userId,
+    userName: state.name,
   });
 
   return (
     <div>
-      {!token ? (
-        <>
-          <div style={{ marginBottom: "10px" }}>
-            <label>Channel Name: </label>
-            <input
-              type="text"
-              value={channelName}
-              onChange={(e) => setChannelName(e.target.value)}
-            />
-          </div>
-
-          <div style={{ marginBottom: "10px" }}>
-            <label>User Name: </label>
-            <input
-              type="text"
-              value={userName}
-              onChange={(e) => setUserName(e.target.value)}
-            />
-          </div>
-
-          <div style={{ marginBottom: "10px" }}>
-            <label>User ID: </label>
-            <input
-              type="number"
-              value={userId}
-              onChange={(e) => setUserId(e.target.value ? Number(e.target.value) : undefined)}
-            />
-          </div>
-
-          <button onClick={handleJoinRoom} disabled={loading}>
-            {loading ? "Joining..." : "Join Room"}
-          </button>
-
-          {error && <p style={{ color: "red" }}>{error}</p>}
-        </>
-      ) : (
+        {loading && <div>Loading...</div>}
         <TeamsLikeUI
           users={remoteUsers}
           toggleMute={toggleMute}
@@ -98,7 +71,6 @@ const AgoraVideo = () => {
           toggleVideo={toggleVideo}
           isLocalVideoEnabled={isLocalVideoEnabled}
         />
-      )}
     </div>
   );
 };

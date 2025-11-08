@@ -13,3 +13,8 @@ export interface VideoUser {
   isLocal?: boolean;
   isMuted?: boolean;
 }
+
+export interface AgoraVideoState {
+  userId : number,
+  name : string;
+}
