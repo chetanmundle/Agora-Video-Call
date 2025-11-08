@@ -13,14 +13,21 @@ import { VideoUser } from '../../models/apiResonse.model';
 @Injectable({
   providedIn: 'root',
 })
-export class AgoraRtcService implements OnDestroy{
-   private client: IAgoraRTCClient | null = null;
+export class AgoraRtcService implements OnDestroy {
+  private client: IAgoraRTCClient | null = null;
   private localAudioTrack: ILocalAudioTrack | null = null;
   private localVideoTrack: ILocalVideoTrack | null = null;
-
-  readonly remoteUsers$ = new BehaviorSubject<VideoUser[]>([]);
   private isLocalMuted = false;
   private isLocalVideoEnabled = true;
+
+  private isLocalMutedSubject :BehaviorSubject<boolean> = new BehaviorSubject<boolean>(this.isLocalMuted);
+  private isLocalCameraOnSubject :BehaviorSubject<boolean> = new BehaviorSubject<boolean>(this.isLocalVideoEnabled);
+
+  public isLocalMutedSubject$ = this.isLocalMutedSubject.asObservable();
+  public isLocalCameraOnSubject$ = this.isLocalCameraOnSubject.asObservable();
+
+  readonly remoteUsers$ = new BehaviorSubject<VideoUser[]>([]);
+
 
   async join(appId: string, channelName: string, token: string | null, userId: string | number, userName: string) {
     if (!appId || !channelName || !userId) return;
@@ -31,14 +38,14 @@ export class AgoraRtcService implements OnDestroy{
         this.remoteUsers$.next([...cur, u]);
       }
     };
-    const updateUser = (uid: string|number, patch: Partial<VideoUser>) => {
+    const updateUser = (uid: string | number, patch: Partial<VideoUser>) => {
       this.remoteUsers$.next(this.remoteUsers$.value.map(u => String(u.uid) === String(uid) ? { ...u, ...patch } : u));
     };
-    const removeUser = (uid: string|number) => {
+    const removeUser = (uid: string | number) => {
       this.remoteUsers$.next(this.remoteUsers$.value.filter(u => String(u.uid) !== String(uid)));
     };
 
-    const onUserPublished = async (user: IAgoraRTCRemoteUser, mediaType: 'audio'|'video') => {
+    const onUserPublished = async (user: IAgoraRTCRemoteUser, mediaType: 'audio' | 'video') => {
       try {
         await this.client?.subscribe(user, mediaType);
         addOrEnsure({ uid: user.uid, name: (user as any).name as string });
@@ -46,12 +53,12 @@ export class AgoraRtcService implements OnDestroy{
           updateUser(user.uid, { videoTrack: user.videoTrack as IRemoteVideoTrack });
         } else {
           updateUser(user.uid, { audioTrack: user.audioTrack as IRemoteAudioTrack });
-          try { await (user.audioTrack as IRemoteAudioTrack)?.play?.(); } catch {}
+          try { await (user.audioTrack as IRemoteAudioTrack)?.play?.(); } catch { }
         }
       } catch (err) { console.error('Subscribe error', err); }
     };
 
-    const onUserUnpublished = (user: IAgoraRTCRemoteUser, mediaType: 'audio'|'video') => {
+    const onUserUnpublished = (user: IAgoraRTCRemoteUser, mediaType: 'audio' | 'video') => {
       if (mediaType === 'video') updateUser(user.uid, { videoTrack: undefined });
       else updateUser(user.uid, { audioTrack: undefined });
     };
@@ -80,6 +87,7 @@ export class AgoraRtcService implements OnDestroy{
   async toggleMute() {
     if (!this.localAudioTrack) return;
     this.isLocalMuted = !this.isLocalMuted;
+    this.isLocalMutedSubject.next(this.isLocalMuted);
     await this.localAudioTrack.setEnabled(!this.isLocalMuted);
     this.remoteUsers$.next(this.remoteUsers$.value.map(u => u.isLocal ? { ...u, isMuted: this.isLocalMuted } : u));
   }
@@ -87,6 +95,7 @@ export class AgoraRtcService implements OnDestroy{
   async toggleVideo() {
     if (!this.localVideoTrack) return;
     this.isLocalVideoEnabled = !this.isLocalVideoEnabled;
+     this.isLocalCameraOnSubject.next(this.isLocalVideoEnabled);
     await this.localVideoTrack.setEnabled(this.isLocalVideoEnabled);
     this.remoteUsers$.next(this.remoteUsers$.value.map(u => u.isLocal ? { ...u, videoTrack: this.isLocalVideoEnabled ? (this.localVideoTrack ?? undefined) : undefined } : u));
   }

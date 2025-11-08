@@ -30,6 +30,7 @@
     "@angular/router": "^20.3.0",
     "agora-rtc-sdk-ng": "^4.24.0",
     "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
     "lucide-angular": "^0.553.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

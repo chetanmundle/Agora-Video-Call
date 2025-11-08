@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, AfterViewInit, OnChanges, QueryList, ViewChildren, ElementRef, SimpleChanges } from '@angular/core';
 import { VideoUser } from '../../core/models/apiResonse.model';
 import { CommonModule } from '@angular/common';
-import { Mic, MicOff, Video, VideoOff, Share2, MessageSquare, PhoneOff } from 'lucide-angular';
 // import { VideoUser } from '../../models/video.model';
 
 @Component({
