@@ -28,9 +28,21 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
   const usersPerPage = 6;
   const totalPages = Math.ceil(users.length / usersPerPage);
 
+  // Ensure page stays in valid range when user count changes
+  useEffect(() => {
+    const tp = Math.max(1, Math.ceil(users.length / usersPerPage));
+    if (page > tp - 1) {
+      setPage(Math.max(0, tp - 1));
+    }
+    if (users.length === 0 && page !== 0) {
+      setPage(0);
+    }
+  }, [users.length, page]);
+
   // refs to attach video into existing UI containers without changing layout
   const containerRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const playedTrackRefs = useRef<Record<string, any>>({});
+  // store both the track and the container element so we can detect remounts
+  const playedTrackRefs = useRef<Record<string, { track: any; container: HTMLElement | null }>>({});
 
   useEffect(() => {
     const timer = setInterval(() => setSeconds((prev) => prev + 1), 1000);
@@ -40,39 +52,46 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
   // When users change, attach/play their tracks into the corresponding container divs.
   useEffect(() => {
     const currentUids = users.map((u) => String(u.uid));
-    // console snapshot
     console.log("[TeamsLikeUI] users changed:", users.map((u) => ({ uid: u.uid, hasVideo: !!u.videoTrack, hasAudio: !!u.audioTrack })));
 
     users.forEach((user) => {
       const key = String(user.uid);
       const container = containerRefs.current[key];
 
-      // VIDEO
+      // VIDEO handling: re-play when either the track changed or the container was remounted
       const videoTrack: any = user.videoTrack;
       if (videoTrack && container) {
-        try {
-          if (playedTrackRefs.current[key] !== videoTrack) {
-            console.log("[TeamsLikeUI] play video for", key, videoTrack);
+        const prev = playedTrackRefs.current[key];
+        const needReplay = !prev || prev.track !== videoTrack || prev.container !== container;
+        if (needReplay) {
+          try {
+            console.log("[TeamsLikeUI] attach/play video for", key);
+            // stop previous playback if any
+            if (prev?.track) {
+              try { prev.track.stop?.(); } catch {}
+            }
             container.innerHTML = "";
             videoTrack.play(container);
-            playedTrackRefs.current[key] = videoTrack;
+            playedTrackRefs.current[key] = { track: videoTrack, container };
+          } catch (err) {
+            console.error("Video play error for", key, err);
           }
-        } catch (err) {
-          console.error("Video play error for", key, err);
         }
-      } else if (!videoTrack && container) {
+      } else {
+        // no videoTrack available for user (either remote muted/stopped or local disabled)
         if (playedTrackRefs.current[key]) {
           try {
             console.log("[TeamsLikeUI] stop previous video for", key);
-            // stop playback, but do not close remote track object (owner should manage close)
-            playedTrackRefs.current[key]?.stop?.();
-          } catch { }
+            playedTrackRefs.current[key].track.stop?.();
+          } catch {}
           delete playedTrackRefs.current[key];
         }
-        container.innerHTML = `<div class="fs-1 fw-bold">${(user.name?.charAt(0) || "?").toUpperCase()}</div>`;
+        if (container) {
+          container.innerHTML = `<div class="fs-1 fw-bold">${(user.name?.charAt(0) || "?").toUpperCase()}</div>`;
+        }
       }
 
-      // AUDIO
+      // AUDIO: just attempt to play audio when available; browser policy may block autoplay
       const audioTrack: any = user.audioTrack;
       if (audioTrack) {
         try {
@@ -84,18 +103,19 @@ const TeamsLikeUI: React.FC<TeamsLikeUIProps> = ({ users, toggleMute, isLocalMut
       }
     });
 
+    // cleanup tracks for users who completely left the room
     Object.keys(playedTrackRefs.current).forEach((k) => {
       if (!currentUids.includes(k)) {
         try {
           console.log("[TeamsLikeUI] cleaning up playedTrackRefs for left user", k);
-          playedTrackRefs.current[k]?.stop?.();
-        } catch { }
+          playedTrackRefs.current[k].track.stop?.();
+        } catch {}
         delete playedTrackRefs.current[k];
         const c = containerRefs.current[k];
         if (c) c.innerHTML = "";
       }
     });
-  }, [users]);
+  }, [users, page]);
 
   const formatTime = (time: number): string => {
     const mins = Math.floor(time / 60);

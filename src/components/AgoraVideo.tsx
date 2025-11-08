@@ -4,7 +4,7 @@ import TeamsLikeUI from "./TeamsCallUI";
 import { useVideoRoom } from "../Hooks/useVideoRoom";
 
 const AgoraVideo = () => {
-  const [channelName, setChannelName] = useState("");
+  const [channelName, setChannelName] = useState("1");
   const [userName, setUserName] = useState("");
   const [userId, setUserId] = useState<number>();
   const [token, setToken] = useState("");
