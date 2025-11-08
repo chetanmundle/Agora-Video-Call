@@ -29,22 +29,22 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
   localUserState!:localUserState;
 
   constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private tokenSvc: AgoraTokenService,
-    private agoraSvc: AgoraRtcService
+    private _route: ActivatedRoute,
+    private _router: Router,
+    private _tokenSvc: AgoraTokenService,
+    private _agoraSvc: AgoraRtcService
   ) {
     // assign after dependency injection to avoid using 'this.agora' before initialization
-    this.remoteUsers$ = this.agoraSvc.remoteUsers$;
+    this.remoteUsers$ = this._agoraSvc.remoteUsers$;
     
   }
 
   async ngOnInit() {
-    this.channelName = decodeURIComponent(this.route.snapshot.paramMap.get('channelName') || '');
+    this.channelName = decodeURIComponent(this._route.snapshot.paramMap.get('channelName') || '');
     this.state = history.state as VideoRoomState;
 
     if (!this.channelName || !this.state?.userId || !this.state?.name) {
-      this.router.navigate(['/lobby']);
+      this._router.navigate(['/lobby']);
       return;
     }
 
@@ -53,7 +53,7 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
     try {
       // Modern approach: use firstValueFrom instead of deprecated toPromise()
       const resp = await firstValueFrom(
-        this.tokenSvc.generateAgoraToken({
+        this._tokenSvc.generateAgoraToken({
           roomName: this.channelName,
           uniqueId: String(this.state.userId),
         })
@@ -61,7 +61,7 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
 
       if (resp?.isSuccess) {
         const token = resp.data;
-        await this.agoraSvc.join(
+        await this._agoraSvc.join(
           environment.agoraAppId,
           this.channelName,
           token,
@@ -75,7 +75,7 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
       }
 
       // subscription for mute unmute / localUSerState
-      this.agoraSvc.localUserState$.subscribe((res)=>{
+      this._agoraSvc.localUserState$.subscribe((res)=>{
         this.localUserState = res;
       })
 
@@ -87,14 +87,14 @@ export class VideoRoomComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.agoraSvc.leave();
+    this._agoraSvc.leave();
   }
 
   toggleMute() {
-    this.agoraSvc.toggleMute();
+    this._agoraSvc.toggleMute();
   }
 
   toggleVideo() {
-    this.agoraSvc.toggleVideo();
+    this._agoraSvc.toggleVideo();
   }
 }
